@@ -59,9 +59,9 @@ test('hreflang: 日英の対が両方向に同じ 3 行（ja・en・x-default＝
 
 test('日英の切り替えリンク（hreflang と lang つき）', () => {
   assert.ok(read('index.html').includes('<a href="./en/" hreflang="en" lang="en">English</a>'));
-  assert.ok(read('guide.html').includes('<a href="./en/guide.html" hreflang="en" lang="en">English</a>'));
+  assert.ok(read('guide.html').includes('<a class="v3-lang" href="./en/guide.html" lang="en" hreflang="en">English</a>'));
   assert.ok(read('en/index.html').includes('<a href="../" hreflang="ja" lang="ja">日本語</a>'));
-  assert.ok(read('en/guide.html').includes('<a href="../guide.html" hreflang="ja" lang="ja">日本語</a>'));
+  assert.ok(read('en/guide.html').includes('<a class="v3-lang" href="../guide.html" lang="ja" hreflang="ja">日本語</a>'));
 });
 
 test('英語のページのホームは英語のトップ（/en/）、共通ページも英語版', () => {
