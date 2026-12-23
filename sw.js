@@ -10,7 +10,7 @@
 'use strict';
 
 const CACHE_PREFIX = 'ai-log-';
-const CACHE_NAME   = `${CACHE_PREFIX}v2`; // キャッシュする中身の構成を変えたら上げる（英語のページ・Web Worker も入れてある）
+const CACHE_NAME   = `${CACHE_PREFIX}v3`; // キャッシュする中身の構成を変えたら上げる（英語のページ・Web Worker も入れてある）
 
 /** 初回インストール時に取得しておくファイル */
 const PRECACHE_URLS = [
@@ -21,6 +21,8 @@ const PRECACHE_URLS = [
   './en/index.html',
   './en/guide.html',
   './style.css',
+  './skin-v3.css',
+  './screen-v3.js',
   './constants.js',
   './text.js',
   './calc.js',
