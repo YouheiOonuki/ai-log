@@ -18,7 +18,7 @@
   };
   var TZ = 'UTC';
   try { TZ = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'; } catch (e) { /* 古いブラウザ */ }
-  // wh: 曜日 × 時刻の表で押した升 { dow, hour }。day: 1 日ごとの升目で絞り込んだ日、cursor: その升目で選んでいる日（どちらも "YYYY-MM-DD"）、days: 読んだ記録全部の日ごとの数（段の年と濃さの境）
+  // wh: 曜日 × 時刻の表で押したマス { dow, hour }。day: 1 日ごとのマスで絞り込んだ日、cursor: そのマスで選んでいる日（どちらも "YYYY-MM-DD"）、days: 読んだ記録全部の日ごとの数（段の年と濃さの境）
   var state = { list: [], errors: [], stats: null, shown: [], busy: false, wh: null, day: null, cursor: null, days: null };
   var LIST_MAX = 100;   // 一覧に出す件数（多いときは絞り込みで探す）
 
@@ -100,7 +100,7 @@
     // 期間の欄の既定の範囲（入力はしない）
     var ds = state.list.map(function (s) { return s.date; }).filter(Boolean).sort();
     if (ds.length) { el.from.min = el.to.min = ds[0]; el.from.max = el.to.max = ds[ds.length - 1]; }
-    state.cursor = ds.length ? ds[ds.length - 1] : null;   // 1 日ごとの升目は、いちばん新しい会話の日を選んだ形で開く
+    state.cursor = ds.length ? ds[ds.length - 1] : null;   // 1 日ごとのマスは、いちばん新しい会話の日を選んだ形で開く
     refresh();
     window.yzUsed?.();
   }
@@ -125,7 +125,7 @@
       text(el.sub, n ? T.sub(parts, ds.length ? T.range(ds[0], ds[ds.length - 1]) : '') : T.none);
       el.dlRow.hidden = !n;
     }
-    // 一覧（新しい順に LIST_MAX 件まで。押すと中身の見本）
+    // 一覧（新しい順に LIST_MAX 件まで。押すと中身のプレビュー）
     el.list.innerHTML = '';
     var sorted = state.shown.slice().sort(function (a, b) { return (b.created || 0) - (a.created || 0); });
     sorted.slice(0, LIST_MAX).forEach(function (s) {
@@ -143,7 +143,7 @@
     renderDayGrid();
   }
 
-  // --- 年 × 月の升目（数は calc.js の monthCounts）。升を押すと期間の欄にその月の初めと終わりが入り、もう一度押すと外れる ---
+  // --- 年 × 月のマス（数は calc.js の monthCounts）。マスを押すと期間の欄にその月の初めと終わりが入り、もう一度押すと外れる ---
   /** 期間の欄がちょうど 1 か月なら "YYYY-MM"、ほかは null */
   function pickedMonth() {
     var f = el.from.value, t = el.to.value;
@@ -167,7 +167,7 @@
       th.scope = 'row'; th.textContent = String(yr.year); tr.appendChild(th);
       yr.months.forEach(function (n, i) {
         var td = tr.insertCell(), key = yr.year + '-' + String(i + 1).padStart(2, '0');
-        if (!n && key !== pick) return;   // 0 件の月は空の升
+        if (!n && key !== pick) return;   // 0 件の月は空のマス
         var b = document.createElement('button');
         b.type = 'button'; b.className = 'lv' + C.monthLevel(n, g.max);
         b.textContent = n ? fmt(n) : '';
@@ -189,12 +189,12 @@
     if (again) again.focus();
   });
 
-  // --- 曜日 × 時刻の表（数は calc.js の weekHourCounts。行は月曜〜日曜、列は 0〜23 時）。升を押すとその曜日・その時刻だけに絞り、もう一度押すと外す ---
+  // --- 曜日 × 時刻の表（数は calc.js の weekHourCounts。行は月曜〜日曜、列は 0〜23 時）。マスを押すとその曜日・その時刻だけに絞り、もう一度押すと外す ---
   var DOW = [0, 1, 2, 3, 4, 5, 6].map(function (i) {   // 曜日の短い名前（2024-01-01 は月曜）
     return new Intl.DateTimeFormat(T.locale, { weekday: 'short', timeZone: 'UTC' }).format(new Date(Date.UTC(2024, 0, 1 + i)));
   });
   function renderWeekGrid() {
-    var f = filter(), pick = state.wh;   // 押した升のほかの絞り込みを掛ける（押した升のほかの升が消えないように）
+    var f = filter(), pick = state.wh;   // 押したマスのほかの絞り込みを掛ける（押したマスのほかのマスが消えないように）
     f.day = state.day;
     var shown = state.list.filter(function (s) { return C.matches(s, f, TZ); });
     var g = C.weekHourCounts(shown, TZ), tb = el.wgridTable;
@@ -210,7 +210,7 @@
       th.scope = 'row'; th.textContent = DOW[d]; tr.appendChild(th);
       row.forEach(function (n, hr) {
         var td = tr.insertCell(), on = !!pick && pick.dow === d && pick.hour === hr;
-        if (!n && !on) return;   // 0 件の升は押せない（空の升）
+        if (!n && !on) return;   // 0 件のマスは押せない（空のマス）
         var b = document.createElement('button');
         b.type = 'button'; b.className = 'lv' + C.monthLevel(n, g.max);
         b.setAttribute('aria-label', fmt(n));
@@ -230,9 +230,9 @@
     if (again) again.focus();
   });
 
-  // --- 1 日ごとの升目（数は calc.js の dayCounts。年ごとに 1 段、横が週・縦が曜日〈月曜が上〉）。升を押すとその日だけに絞り、もう一度押すと外す ---
-  // 升は小さい（390 幅で 5 px 刻み）ので、押す所の大きさの対象にしない。フォーカスは升目に 1 つで、↑ ↓ で 1 日・← → で 1 週、Enter・Space で絞り込み。
-  // 下の行に選んでいる日と数、その左右に前の日・次の日（44 px）。絞り込んでいる間は、選ぶ日を動かすと絞り込みもその日に動く（指で升を押し直さなくてよいように）
+  // --- 1 日ごとのマス（数は calc.js の dayCounts。年ごとに 1 段、横が週・縦が曜日〈月曜が上〉）。マスを押すとその日だけに絞り、もう一度押すと外す ---
+  // マスは小さい（390 幅で 5 px 刻み）ので、押す所の大きさの対象にしない。フォーカスはマスに 1 つで、↑ ↓ で 1 日・← → で 1 週、Enter・Space で絞り込み。
+  // 下の行に選んでいる日と数、その左右に前の日・次の日（44 px）。絞り込んでいる間は、選ぶ日を動かすと絞り込みもその日に動く（指でマスを押し直さなくてよいように）
   var DG = { label: 36, top: 16, gap: 6 };   // 段の左の年の幅・上の月の高さ・段と段の間（px）
   var dgGeom = null;
   function dgBounds() { var ys = state.days.years; return { first: ys[0].year + '-01-01', last: ys[ys.length - 1].year + '-12-31' }; }
@@ -269,19 +269,19 @@
     svg.setAttribute('width', w); svg.setAttribute('height', h); svg.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
     svg.innerHTML = out.join('');
     var cc = C.dayCell(state.cursor), n = by[cc.year] ? by[cc.year][cc.doy] : 0;
-    text(el.dgridDay, state.cursor + ' · ' + T.count(fmt(n)));   // 区切りは一覧の行（出どころ · 発言の数）と同じ
+    text(el.dgridDay, state.cursor + ' · ' + T.count(fmt(n)));   // 区切りは一覧の行（サービス · 発言の数）と同じ
     el.dgridDay.className = state.day === state.cursor ? 'on' : '';
     el.dgridPrev.disabled = state.cursor <= b.first;
     el.dgridNext.disabled = state.cursor >= b.last;
   }
-  /** 押した所（升目の中の位置）にいちばん近い日 */
+  /** 押した所（マスの中の位置）にいちばん近い日 */
   function dayFromPoint(x, y) {
     var ys = state.days.years, p = dgGeom.p, i = Math.max(0, Math.min(ys.length - 1, Math.floor((y - DG.top + DG.gap / 2) / dgGeom.band)));
     var yr = ys[i].year, row = Math.max(0, Math.min(6, Math.floor((y - DG.top - i * dgGeom.band) / p)));
     var col = Math.max(0, Math.min(C.weekCols(yr) - 1, Math.floor((x - DG.label) / p)));
     return C.dayAt(yr, col, row);
   }
-  /** 升目の動きで上の表が伸び縮みしても、触っている所（升目・前の日・次の日）が指の下から動かないように */
+  /** マスの動きで上の表が伸び縮みしても、触っている所（マス・前の日・次の日）が指の下から動かないように */
   function keepInPlace(target, fn) {
     var before = target.getBoundingClientRect().top;
     fn();
@@ -291,7 +291,7 @@
   function toggleDay(target) {
     keepInPlace(target, function () { state.day = state.day === state.cursor ? null : state.cursor; refresh(); });
   }
-  /** 選ぶ日を n 日動かす。升目の外（最初の段の 1 月 1 日より前・最後の段の 12 月 31 日より後）へは動かない */
+  /** 選ぶ日を n 日動かす。マスの外（最初の段の 1 月 1 日より前・最後の段の 12 月 31 日より後）へは動かない */
   function moveDay(n, target) {
     var to = C.addDays(state.cursor, n), b = dgBounds();
     if (to < b.first || to > b.last) return;

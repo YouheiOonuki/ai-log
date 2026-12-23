@@ -71,7 +71,7 @@
           <button type="button" class="btn" id="pick">zip か json を選ぶ</button>
         </div>
         <label class="hint" for="file">ChatGPT・Claude の書き出しの .zip（中の conversations.json でも可）。両方まとめて選べます。</label>
-        <p class="small"><button type="button" class="linkbtn" id="try-sample">見本（架空の会話）で試す</button></p>
+        <p class="small"><button type="button" class="linkbtn" id="try-sample">サンプル（架空の会話）で試す</button></p>
       </div>
       <input type="file" id="file" accept=".zip,.json,application/zip,application/json" multiple hidden>
     </fieldset>
@@ -87,17 +87,17 @@
         <button type="button" class="btn btn-primary" id="dl-zip">Markdown（zip）をダウンロード</button>
         <button type="button" class="btn" id="dl-one">1 つの Markdown にまとめる</button>
       </div>
-      <!-- 年 × 月の升目（main.js が描く。升を押すと期間の絞り込みにその月が入る。Q-381） -->
+      <!-- 年 × 月のマス（main.js が描く。マスを押すと期間の絞り込みにその月が入る。Q-381） -->
       <div class="mgrid" id="mgrid" hidden>
         <p class="grid-name" id="mgrid-name">年 × 月</p>
         <table id="mgrid-table" aria-labelledby="mgrid-name"></table>
       </div>
-      <!-- 曜日 × 時刻の表（main.js が描く。升を押すとその曜日・その時刻の会話だけに絞る。Q-427） -->
+      <!-- 曜日 × 時刻の表（main.js が描く。マスを押すとその曜日・その時刻の会話だけに絞る。Q-427） -->
       <div class="mgrid wgrid" id="wgrid" hidden>
         <p class="grid-name" id="wgrid-name">曜日 × 時刻</p>
         <table id="wgrid-table" aria-labelledby="wgrid-name"></table>
       </div>
-      <!-- 1 日ごとの升目（main.js が描く。升を押すとその日の会話だけに絞る。升は小さいので、押す所は升目の下の前の日・次の日。Q-455） -->
+      <!-- 1 日ごとのマス（main.js が描く。マスを押すとその日の会話だけに絞る。マスは小さいので、押す所はマスの下の前の日・次の日。Q-455） -->
       <div class="dgrid" id="dgrid" hidden>
         <p class="grid-name" id="dgrid-name">1 日ごと</p>
         <svg id="dgrid-svg" tabindex="0" role="group" aria-labelledby="dgrid-name" aria-describedby="dgrid-day"></svg>
@@ -108,7 +108,7 @@
         </div>
       </div>
       <details class="rels" id="detail" hidden>
-        <summary>一覧と注意（題名を押すと中身の見本）</summary>
+        <summary>一覧と注意（題名を押すと中身のプレビュー）</summary>
         <ul class="notes" id="notes"></ul>
         <ul class="conv-list" id="list"></ul>
         <p class="small" id="preview-path"></p>
@@ -125,11 +125,11 @@
           <input type="search" id="q" placeholder="例: 旅行">
         </div>
         <div class="field">
-          <label for="from">作った日（空なら全部）</label>
+          <label for="from">作成日（空なら全部）</label>
           <div class="range"><input type="date" id="from" aria-label="期間の始め"> 〜 <input type="date" id="to" aria-label="期間の終わり"></div>
         </div>
         <div class="field">
-          <label for="source">出どころ</label>
+          <label for="source">サービス</label>
           <select id="source">
             <option value="all" selected>すべて</option>
             <option value="chatgpt">ChatGPT</option>
@@ -164,7 +164,7 @@
     <p class="small" data-keep>ファイルも設定も保存しません。読み込みはこの端末の中だけで、ページを閉じると消えます。</p>
     <!-- about-tool: 道具の説明（使い方ページの要約。AdSense 審査 2026-10-04）。日本語のページだけ（id を付けない: 日英で同じ id を持つ試験があるため） -->
     <details class="about-tool card opt no-print">
-      <summary>この道具について（使い方・しくみ・注意）</summary>
+      <summary>使い方・しくみ・注意</summary>
       <h3>AI 会話ログ Markdown 変換でできること</h3>
       <p>ChatGPT・Claude の書き出しの zip を選ぶと、会話を 1 つずつの Markdown ファイルにします。Obsidian に入れて読みたい人や、会話の記録を残したい人が使います。</p>
       <h3>使い方の要点</h3>
@@ -174,7 +174,7 @@
       <li>Markdown（zip）か、1 つにまとめた Markdown をダウンロードします。</li>
       </ul>
       <h3>しくみ</h3>
-      <p>zip の中で読むのは conversations.json だけで、画像や users.json は読みません。会話 1 つが 1 ファイルで、ファイル名は「作った日 題名.md」です。題名・出どころ・会話 ID・作成と更新の日時・モデル・発言の数を frontmatter に書きます。編集・再生成で枝が分かれた会話は、最後に見ていた枝だけを書きます。画像・添付は名前だけ書き、Windows・macOS で使えない文字はファイル名で _ に替えます。形式の根拠は公式ヘルプと公開の変換器（MIT）の試料とコードで、最終確認日は 2026 年 10 月 1 日です。</p>
+      <p>zip の中で読むのは conversations.json だけで、画像や users.json は読みません。会話 1 つが 1 ファイルで、ファイル名は「作成日 題名.md」です。題名・サービス・会話 ID・作成と更新の日時・モデル・発言の数を frontmatter に書きます。編集・再生成で枝が分かれた会話は、最後に見ていた枝だけを書きます。画像・添付は名前だけ書き、Windows・macOS で使えない文字はファイル名で _ に替えます。形式の根拠は公式ヘルプと公開の変換器（MIT）の試料とコードで、最終確認日は 2026 年 10 月 1 日です。</p>
       <h3>注意</h3>
       <p>非公式のツールで、OpenAI・Anthropic とは関係ありません。書き出しの形は予告なく変わることがあり、読めなかった所は画面の「一覧と注意」にファイル名と行で出します。Markdown には会話の全文が入るので、共有する前に中身を確かめてください。選んだファイルはこのブラウザの中で読むだけで、外部に送信せず、ブラウザにも保存しません。</p>
       <p>書き出し方のくわしい手順とよくある質問は<a href="./guide.html">AI 会話ログ Markdown 変換の使い方</a>に。</p>

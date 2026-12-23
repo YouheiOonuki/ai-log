@@ -87,7 +87,7 @@
         state.total = jobs.reduce(function (s, j) { return s + (j.size || 0); }, 0);
         return jobs.reduce(function (p, j) { return p.then(function () { state.jsonFiles++; return readJson(j.name, j.open, state); }); }, Promise.resolve());
       }).then(function () {
-        // 同じ会話（出どころと ID が同じ）が 2 回あれば、更新の新しいほうを残す（同じ書き出しを 2 回選んだときなど）
+        // 同じ会話（サービスと ID が同じ）が 2 回あれば、更新の新しいほうを残す（同じ書き出しを 2 回選んだときなど）
         var at = {}, dup = 0, merged = [];
         convs.concat(state.found).forEach(function (c) {
           var k = c.id ? c.source + ':' + c.id : null;

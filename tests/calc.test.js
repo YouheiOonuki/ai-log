@@ -131,7 +131,7 @@ test('形の見分け: ChatGPT・Claude 以外は unknownShape', () => {
   assert.throws(() => C.normalize([1, 2], C.newStats()), (e) => e.code === 'unknownShape');
 });
 
-test('toMarkdown: frontmatter（題名・出どころ・ID・日時・モデル・発言の数）と見出し', () => {
+test('toMarkdown: frontmatter（題名・サービス・ID・日時・モデル・発言の数）と見出し', () => {
   const { list } = load('synthetic/chatgpt-conversations.json');
   const md = C.toMarkdown(list[0], O);
   assert.ok(md.startsWith([
@@ -171,7 +171,7 @@ test('toCombinedMarkdown: frontmatter は 1 つ、会話ごとに # 題名と情
   const md = C.toCombinedMarkdown(a, O);
   assert.equal(md.match(/^---$/gm).length, 2);
   assert.ok(md.startsWith('---\ntitle: "AI 会話ログ"\nconversations: 2\nfrom: 2025-01-14\nto: 2025-01-17\n---\n'));
-  assert.ok(md.includes('# Weather Chat\n\n- 出どころ: Claude\n- 作成: 2025-01-14 18:30'));
+  assert.ok(md.includes('# Weather Chat\n\n- サービス: Claude\n- 作成: 2025-01-14 18:30'));
   assert.equal(md.match(/^# /gm).length, 2);
 });
 
@@ -190,7 +190,7 @@ test('safeName: Windows・macOS・Obsidian で使えない文字、予約名、�
   assert.equal(C.safeName('ｶﾞ'.normalize('NFD')), 'ｶﾞ'.normalize('NFC'));
 });
 
-test('filePaths: 日付＋題名、年・月のフォルダ、出どころのフォルダ、大文字小文字だけ違う名前の重なり', () => {
+test('filePaths: 日付＋題名、年・月のフォルダ、サービスのフォルダ、大文字小文字だけ違う名前の重なり', () => {
   const d = new Date('2025-12-31T16:00:00Z');   // 日本時間 2026-01-01 01:00
   const convs = [
     { source: 'chatgpt', title: 'Hello', created: d },
@@ -203,7 +203,7 @@ test('filePaths: 日付＋題名、年・月のフォルダ、出どころのフ
   assert.deepEqual(C.filePaths(convs, { ...O, lang: 'en', folder: 'year', tz: 'UTC' }), ['2025/2025-12-31 Hello.md', '2025/2025-12-31 hello (2).md', 'no-date/Untitled.md', '2025/2025-12-31 Hello (3).md']);
 });
 
-test('matches: 期間（作成日・タイムゾーン）、題名の言葉（全角半角・大小を区別しない）、出どころ', () => {
+test('matches: 期間（作成日・タイムゾーン）、題名の言葉（全角半角・大小を区別しない）、サービス', () => {
   const c = { source: 'claude', title: 'Ｐｙｔｈｏｎ の質問', created: new Date('2025-12-31T16:00:00Z') };
   assert.ok(C.matches(c, { from: '2026-01-01', to: '2026-01-01' }, TZ));
   assert.ok(!C.matches(c, { from: '2026-01-01' }, 'UTC'));
@@ -248,7 +248,7 @@ test('monthCounts: タイムゾーンで月が変わる（端末の時刻で数�
   assert.equal(C.monthCounts(ny, 'America/New_York').years[0].months[1], 1);
 });
 
-test('monthCounts: 0 件・作った日の無い会話は数えない', () => {
+test('monthCounts: 0 件・作成日の無い会話は数えない', () => {
   assert.deepEqual(C.monthCounts([], TZ), { years: [], max: 0 });
   assert.deepEqual(C.monthCounts(null, TZ), { years: [], max: 0 });
   assert.deepEqual(C.monthCounts([{ created: null }, { created: undefined }], TZ), { years: [], max: 0 });
@@ -256,7 +256,7 @@ test('monthCounts: 0 件・作った日の無い会話は数えない', () => {
   assert.equal(g.years[0].months.reduce((a, b) => a + b, 0), 1);
 });
 
-test('weekHourCounts: 升の数の合計 ＝ 作った日時の在る会話の数（試料と、日時の無い会話を混ぜたもの）', () => {
+test('weekHourCounts: マスの数の合計 ＝ 作成日時の在る会話の数（試料と、日時の無い会話を混ぜたもの）', () => {
   const st = C.newStats();
   const convs = ['synthetic/chatgpt-conversations.json', 'synthetic/claude-conversations.json', 'ai-chat-md-export/chatgpt-conversations.json', 'ai-chat-md-export/claude-conversations.json']
     .flatMap((f) => JSON.parse(read(f)).map((x) => C.normalize(x, st)))
@@ -304,7 +304,7 @@ test('weekHourCounts: 前もって出した dow・hour があればそれを使�
   assert.equal(C.weekHourCounts([{ created: Date.UTC(2026, 0, 5, 9) }], 'UTC').rows[0][9], 1);
 });
 
-test('matches: 月の升と曜日 × 時刻の升を両方押した一覧 ＝ 両方に合う会話', () => {
+test('matches: 月のマスと曜日 × 時刻のマスを両方押した一覧 ＝ 両方に合う会話', () => {
   const at = (s) => ({ title: 'x', source: 'claude', created: new Date(s) });
   const list = [
     at('2026-01-05T09:10:00Z'),   // 1 月・月曜 9 時 … 両方に合う
@@ -323,7 +323,7 @@ test('matches: 月の升と曜日 × 時刻の升を両方押した一覧 ＝ �
   assert.equal(list.filter((c) => C.matches(c, { wh: f.wh }, 'Asia/Tokyo')).length, 0);   // 東京では月曜 18 時
 });
 
-/** 1 万件・5 年分の試料（2021〜2025 年。200 件に 1 件は作った日時が無い → 50 件）。乱数は固定の式 */
+/** 1 万件・5 年分の試料（2021〜2025 年。200 件に 1 件は作成日時が無い → 50 件）。乱数は固定の式 */
 function tenThousand() {
   const out = [], t0 = Date.UTC(2021, 0, 1), span = Date.UTC(2026, 0, 1) - t0;
   let s = 12345;
@@ -332,7 +332,7 @@ function tenThousand() {
   return out;
 }
 
-test('dayCounts: 升の合計 ＝ 作った日時の在る会話の数（1 万件の試料で 9,950。fixtures と日時の無い会話を混ぜたもの）', () => {
+test('dayCounts: マスの合計 ＝ 作成日時の在る会話の数（1 万件の試料で 9,950。fixtures と日時の無い会話を混ぜたもの）', () => {
   const big = tenThousand();
   for (const tz of ['UTC', 'Asia/Tokyo', 'America/New_York']) {
     const g = C.dayCounts(big, tz);
@@ -368,8 +368,8 @@ test('dayCell・addDays: 年をまたぐ週（12 月 31 日は前の年の段の
   assert.equal(C.addDays('2025-12-31', 1), '2026-01-01');
   assert.equal(C.addDays('2026-01-01', -1), '2025-12-31');
   assert.equal(C.addDays('2025-12-29', 7), '2026-01-05');
-  assert.equal(C.dayAt(2026, 0, 0), '2026-01-01');     // 1 月 1 日より前の升は、その年の 1 月 1 日
-  assert.equal(C.dayAt(2026, 52, 6), '2026-12-31');    // 12 月 31 日（木曜）より後の升は、その年の 12 月 31 日
+  assert.equal(C.dayAt(2026, 0, 0), '2026-01-01');     // 1 月 1 日より前のマスは、その年の 1 月 1 日
+  assert.equal(C.dayAt(2026, 52, 6), '2026-12-31');    // 12 月 31 日（木曜）より後のマスは、その年の 12 月 31 日
   assert.equal(C.dayAt(2026, 1, 0), '2026-01-05');
 });
 
@@ -426,7 +426,7 @@ test('matches: 日・月・曜日 × 時刻の 3 つの絞り込みを掛けた�
   assert.equal(big.filter((c) => C.matches(c, { day: '2030-01-01' }, 'UTC')).length, 0);
 });
 
-test('matches: 日の絞り込みは端末のタイムゾーンの日付で、作った日時の無い会話は外れる', () => {
+test('matches: 日の絞り込みは端末のタイムゾーンの日付で、作成日時の無い会話は外れる', () => {
   const c = { title: 'x', source: 'claude', created: new Date('2026-01-04T15:30:00Z') };
   assert.ok(C.matches(c, { day: '2026-01-04' }, 'UTC'));
   assert.ok(C.matches(c, { day: '2026-01-05' }, 'Asia/Tokyo'));
@@ -442,7 +442,7 @@ test('monthLevel: 0 件は 0、ほかは最多の月に対して 1〜4', () => {
   assert.equal(C.monthLevel(1, 1), 4);
 });
 
-test('monthRange: 月の初めと終わり（閏年の 2 月・12 月）。その期間の絞り込みの件数 ＝ 升の数', () => {
+test('monthRange: 月の初めと終わり（閏年の 2 月・12 月）。その期間の絞り込みの件数 ＝ マスの数', () => {
   assert.deepEqual(C.monthRange(2024, 2), { from: '2024-02-01', to: '2024-02-29' });
   assert.deepEqual(C.monthRange(2026, 2), { from: '2026-02-01', to: '2026-02-28' });
   assert.deepEqual(C.monthRange(2026, 4), { from: '2026-04-01', to: '2026-04-30' });
@@ -468,7 +468,7 @@ test('時刻: タイムゾーンのずれ（夏時間）と epoch 秒の小数',
   assert.equal(C.toDate(null), null);
 });
 
-test('見本: 2 つのファイル、架空の会話（作り直す前の答えは入らない）', () => {
+test('サンプル: 2 つのファイル、架空の会話（作り直す前の答えは入らない）', () => {
   for (const lang of ['ja', 'en']) {
     const files = C.makeSample(lang);
     assert.equal(files.length, 2);
