@@ -38,7 +38,7 @@
         return (p.length ? p.join('・') : 'すべて') + (total ? '（' + n + ' 件）' : '');
       },
       outState: function (o) {
-        return (o.style === 'callout' ? 'コールアウト' : '見出し') + '・' + ({ none: 'フォルダなし', year: '年のフォルダ', month: '年と月のフォルダ' })[o.folder] + (o.bySource ? '・出どころ別' : '');
+        return (o.style === 'callout' ? 'コールアウト' : '見出し') + '・' + ({ none: 'フォルダなし', year: '年のフォルダ', month: '年と月のフォルダ' })[o.folder] + (o.bySource ? '・サービス別' : '');
       },
       notes: {
         tz: function (tz) { return '日時は ' + tz + ' の時刻で書きます。'; },

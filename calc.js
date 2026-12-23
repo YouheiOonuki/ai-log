@@ -358,7 +358,7 @@
   // =====================================================================
   var LABELS = {
     ja: { user: 'ユーザー', tool: 'ツール', attachment: '添付', toolUse: '使ったツール', untitled: '無題', noDate: '日付なし', combined: 'AI 会話ログ',
-      source: '出どころ', created: '作成', updated: '更新', model: 'モデル', count: '発言の数', id: 'ID', sep: '、', open: '（', close: '）' },
+      source: 'サービス', created: '作成', updated: '更新', model: 'モデル', count: '発言の数', id: 'ID', sep: '、', open: '（', close: '）' },
     en: { user: 'User', tool: 'Tool', attachment: 'Attachment', toolUse: 'Tools used', untitled: 'Untitled', noDate: 'no-date', combined: 'AI chat log',
       source: 'Source', created: 'Created', updated: 'Updated', model: 'Model', count: 'Messages', id: 'ID', sep: ', ', open: ' (', close: ')' },
   };
@@ -452,7 +452,7 @@
   }
 
   /**
-   * 会話ごとのファイルのパス（zip の中）。o.folder: 'none' / 'year' / 'month'、o.bySource: 出どころのフォルダ（ChatGPT/・Claude/）
+   * 会話ごとのファイルのパス（zip の中）。o.folder: 'none' / 'year' / 'month'、o.bySource: サービスのフォルダ（ChatGPT/・Claude/）
    * @returns {string[]} convs と同じ順
    */
   function filePaths(convs, o) {
@@ -484,12 +484,12 @@
       if (f.from && d < f.from) return false;
       if (f.to && d > f.to) return false;
     }
-    if (f.wh) {   // 曜日 × 時刻の升（Q-427）。{ dow: 0〜6（月曜が 0）, hour: 0〜23 }
+    if (f.wh) {   // 曜日 × 時刻のマス（Q-427）。{ dow: 0〜6（月曜が 0）, hour: 0〜23 }
       if (!conv.created) return false;
       var w = conv.dow != null ? conv : weekHour(conv.created instanceof Date ? conv.created : new Date(conv.created), tz);
       if (w.dow !== f.wh.dow || w.hour !== f.wh.hour) return false;
     }
-    if (f.day) {   // 1 日ごとの升目で押した日（Q-455）。"YYYY-MM-DD"（端末のタイムゾーンの日付）
+    if (f.day) {   // 1 日ごとのマスで押した日（Q-455）。"YYYY-MM-DD"（端末のタイムゾーンの日付）
       if (!conv.created) return false;
       if ((conv.date || localDate(conv.created instanceof Date ? conv.created : new Date(conv.created), tz)) !== f.day) return false;
     }
@@ -502,10 +502,10 @@
   }
 
   // =====================================================================
-  // 年 × 月の升目（画面の表。Q-381）。月の境は端末のタイムゾーン（frontmatter の created と同じ決まり）
+  // 年 × 月のマス（画面の表。Q-381）。月の境は端末のタイムゾーン（frontmatter の created と同じ決まり）
   // =====================================================================
   /**
-   * 作った月ごとの会話の数。作った日の無い会話は数えない。年は古い順で、間の年も 0 の行で入れる
+   * 作った月ごとの会話の数。作成日の無い会話は数えない。年は古い順で、間の年も 0 の行で入れる
    * @param {object[]} list 会話の要約（created: Date か epoch ミリ秒。date: 前もって出した "YYYY-MM-DD" があればそれを使う）
    * @param {string} tz IANA のタイムゾーン
    * @returns {{years: Array<{year:number, months:number[]}>, max:number}} months は 1〜12 月の 12 個
@@ -526,7 +526,7 @@
     for (var y = lo; y <= hi; y++) years.push({ year: y, months: at[y] || [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] });
     return { years: years, max: max };
   }
-  /** 升の地の濃さ: 0 件は 0、ほかは最多の月に対する割合で 1〜4 */
+  /** マスの地の濃さ: 0 件は 0、ほかは最多の月に対する割合で 1〜4 */
   function monthLevel(n, max) { return n > 0 && max > 0 ? Math.min(4, Math.ceil(n * 4 / max)) : 0; }
   /** その月の初めの日と終わりの日（期間の絞り込みの欄に入れる "YYYY-MM-DD"） */
   function monthRange(y, m) {
@@ -543,7 +543,7 @@
     return { dow: (new Date(Date.UTC(+p.y, +p.mo - 1, +p.d)).getUTCDay() + 6) % 7, hour: +p.h };
   }
   /**
-   * 曜日・時刻ごとの、始めた会話の数。作った日時の無い会話は数えない
+   * 曜日・時刻ごとの、始めた会話の数。作成日時の無い会話は数えない
    * @param {object[]} list 会話の要約（created: Date か epoch ミリ秒。dow・hour: 前もって出した値があればそれを使う）
    * @param {string} tz IANA のタイムゾーン
    * @returns {{rows: number[][], max: number}} rows は月曜〜日曜の 7 行、各 0〜23 時の 24 個
@@ -561,7 +561,7 @@
   }
 
   // =====================================================================
-  // 1 日ごとの升目（画面の図。Q-455）。年ごとに 1 段、横が週・縦が曜日（月曜が上。曜日 × 時刻の表と同じ週の始まり）。
+  // 1 日ごとのマス（画面の図。Q-455）。年ごとに 1 段、横が週・縦が曜日（月曜が上。曜日 × 時刻の表と同じ週の始まり）。
   // 日付は端末のタイムゾーン。日付の足し引きは "YYYY-MM-DD" の暦の上で行う（夏時間で 1 日が 23・25 時間でも 1 日ずつ動く）
   // =====================================================================
   function ymd(t) { return new Date(t).toISOString().slice(0, 10); }
@@ -574,18 +574,18 @@
   function weekCols(y) { return Math.floor((daysInYear(y) - 1 + jan1(y)) / 7) + 1; }
   /** "YYYY-MM-DD" に n 日足した日 */
   function addDays(s, n) { return ymd(utcOf(s) + n * 86400000); }
-  /** "YYYY-MM-DD" の升の位置: 年・その年の何日目（0 から）・列（週）・行（曜日、月曜 0） */
+  /** "YYYY-MM-DD" のマスの位置: 年・その年の何日目（0 から）・列（週）・行（曜日、月曜 0） */
   function dayCell(s) {
     var y = +s.slice(0, 4), doy = Math.round((utcOf(s) - Date.UTC(y, 0, 1)) / 86400000), k = doy + jan1(y);
     return { year: y, doy: doy, col: Math.floor(k / 7), row: k % 7 };
   }
-  /** 年の中の列・行の升の日（その年に無い升〈1 月 1 日の前・12 月 31 日の後〉は、同じ年のいちばん近い日） */
+  /** 年の中の列・行のマスの日（その年に無いマス〈1 月 1 日の前・12 月 31 日の後〉は、同じ年のいちばん近い日） */
   function dayAt(y, col, row) {
     var doy = Math.max(0, Math.min(daysInYear(y) - 1, col * 7 + row - jan1(y)));
     return ymd(Date.UTC(y, 0, 1) + doy * 86400000);
   }
   /**
-   * 日ごとの、始めた会話の数。作った日時の無い会話は数えない。年は古い順で、間の年も 0 の段で入れる
+   * 日ごとの、始めた会話の数。作成日時の無い会話は数えない。年は古い順で、間の年も 0 の段で入れる
    * @param {object[]} list 会話の要約（created: Date か epoch ミリ秒。date: 前もって出した "YYYY-MM-DD" があればそれを使う）
    * @param {string} tz IANA のタイムゾーン
    * @returns {{years: Array<{year:number, days:number[]}>, max:number}} days はその年の 1 月 1 日からの 365 か 366 個
@@ -623,9 +623,9 @@
       a1: '- 2 onions\n- 1 carrot\n- 2 potatoes\n- 300 g meat\n- 1 box of curry roux', u2: 'Make it a CSV so I can count in a spreadsheet.', csv: '```csv\nitem,qty\nonion,2\ncarrot,1\n```',
       t2: 'Sample: packing list', h1: 'What should I pack for one night away? (this is a sample chat)', att: 'itinerary.txt', a2: 'Clothes, a toothbrush, a charger and your usual medicine.',
     } : {
-      t1: '見本: カレーの買い物リスト', u1: '4 人分のカレーの買い物リストを作って（これは見本の会話です）', old: '（作り直す前の答え。書き出しには入りません）',
+      t1: 'サンプル: カレーの買い物リスト', u1: '4 人分のカレーの買い物リストを作って（これはサンプルの会話です）', old: '（作り直す前の答え。書き出しには入りません）',
       a1: '- 玉ねぎ 2 個\n- にんじん 1 本\n- じゃがいも 2 個\n- 肉 300 g\n- カレールウ 1 箱', u2: '表計算で数えたいので CSV にして', csv: '```csv\n品目,数\n玉ねぎ,2\nにんじん,1\n```',
-      t2: '見本: 旅行の持ち物', h1: '1 泊の旅行の持ち物は？（これは見本の会話です）', att: 'しおり.txt', a2: '着替え・歯ブラシ・充電器・いつもの薬です。',
+      t2: 'サンプル: 旅行の持ち物', h1: '1 泊の旅行の持ち物は？（これはサンプルの会話です）', att: 'しおり.txt', a2: '着替え・歯ブラシ・充電器・いつもの薬です。',
     };
     var gpt = [{
       title: S.t1, conversation_id: 'sample-gpt-1', create_time: t0, update_time: t0 + 300, current_node: 'a2',
