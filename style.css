@@ -1,5 +1,5 @@
 /* ===========================
-   AI 会話ログ Markdown 変換 — yorozu-common v2 の皮（B「静かな道具」、yorozu-plans DESIGN.md）に載せ替え（K192 段 3 の 2）
+   AI 会話ログ Markdown 変換 — 土台は yorozu-common v2、見た目は後に読む skin-v3.css（yorozu-plans DESIGN.md 3.4・4.2）
    色・字・角・線は皮のトークン（--bg / --card / --text / --muted / --accent / --border など）だけを使う。ここに書くのは配置とこの道具だけの部品（ファイルの選択・一覧・Markdown の見本）
    ダークモードは端末の設定に自動で合わせる（prefers-color-scheme。手動切替は付けない）
    =========================== */
@@ -80,29 +80,9 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 :where(html:not([data-skin="base"])) :where(.fixed-bar) { position: sticky; bottom: 0; background: var(--card); border-top: 1px solid var(--border); padding: var(--sp-2) var(--sp-4); }
 /* yorozu-common:end */
 
-/* ヘッダー */
-.app-header {
-  text-align: center;
-  padding: var(--sp-6) var(--sp-4) var(--sp-4);
-  border-bottom: 1px solid var(--border);
-}
-.app-header > p { max-width: 40em; margin-left: auto; margin-right: auto; }
-.app-header .subtitle { font-size: var(--fs-s); color: var(--muted); margin-top: var(--sp-1); }
-.app-header .tm { font-size: var(--fs-s); color: var(--muted); margin-top: var(--sp-1); }
-
-/* 日英の切り替え（README「ツールを追加するとき」23） */
-.lang-switch { text-align: right; font-size: var(--fs-s); padding: 0 max(var(--sp-4), calc((100% - 680px) / 2 + var(--sp-4))); }
-.lang-switch a { display: inline-flex; align-items: center; min-height: var(--tap); }
-
-/* レイアウト */
-.app-main { max-width: 680px; margin: 0 auto; padding: var(--sp-4); }
-.card { margin-bottom: var(--sp-4); }
-.card h2 { margin-bottom: var(--sp-3); }
-
 /* 入力 */
 .field { margin-bottom: var(--sp-4); }
 .field label { display: block; font-weight: 700; margin-bottom: var(--sp-1); }
-.field .hint { font-size: var(--fs-s); color: var(--muted); margin-bottom: var(--sp-2); }
 .field input[type="search"], .field select { width: 100%; max-width: 20rem; }
 
 /* ボタン（主は .btn-primary、ほかは .btn。色と線は皮が持つ） */
@@ -121,42 +101,6 @@ p.small > a[href="./guide.html"] { display: inline-flex; align-items: center; mi
 /* 使い方の出典の一覧（中は guide.html の script が constants.js から入れる）。リポジトリ名のような区切りの無い長い字を、320 幅で折り返す（Q-728: 開いた時に +67 px あふれた） */
 #sources a { overflow-wrap: anywhere; }
 
-/* フッター */
-.app-footer {
-  text-align: center;
-  padding: var(--sp-4);
-  font-size: var(--fs-s);
-  color: var(--muted);
-  border-top: 1px solid var(--border);
-  margin-top: var(--sp-2);
-}
-.footer-nav ul { list-style: none; display: flex; justify-content: center; flex-wrap: wrap; gap: var(--sp-2) 1.1rem; margin-bottom: var(--sp-2); }
-.footer-nav a { display: inline-flex; align-items: center; min-height: var(--tap); color: var(--muted); text-decoration: none; }
-.footer-nav a:hover, .footer-nav a[aria-current="page"] { color: var(--accent); }
-
-/* ===========================
-   画面の骨組み（yorozu-plans の docs/SCREEN.md。README「ツールを追加するとき」25）
-   必須の入力（fieldset.req）→ 結果（.result-card）→ くわしく入れる（details.opt）
-   =========================== */
-fieldset.card { min-width: 0; }
-.req legend {
-  float: left; width: 100%;   /* legend を枠の上に載せず、h2 と同じ見た目で枠の中に置く */
-  font-size: var(--fs-l); font-weight: 800; line-height: var(--lh-tight); margin-bottom: var(--sp-3);
-}
-.req legend + * { clear: both; }
-
-/* 結果: 大きな数字 1 つ＋ 1 行。内訳は details.rels */
-.result-num { line-height: 1.3; }
-.result-sub { font-size: var(--fs-s); color: var(--muted); }
-details.rels > summary { color: var(--accent); }
-
-/* くわしく入れる（1 グループ 1 つの details）。summary の .opt-state に今の状態を出す（screen.js の detailsSummary） */
-details.card.opt { padding-top: 0; padding-bottom: 0; margin-bottom: var(--sp-3); }
-details.card.opt[open] { padding-bottom: var(--sp-4); }
-details.card.opt[open] > summary { border-bottom: 1px solid var(--border); margin-bottom: var(--sp-3); }
-.opt-state { color: var(--text); font-weight: 400; }
-.btn-row { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin: var(--sp-3) 0; }   /* ボタンの間隔（SCREEN.md 5 章） */
-
 @media print {
   .no-print { display: none !important; }
   /* 印刷では折りたたみの中も出す（途中の計算・入れた値を紙に残す） */
@@ -166,48 +110,64 @@ details.card.opt[open] > summary { border-bottom: 1px solid var(--border); margi
 /* ===========================
    このツールの部品（ファイルの選択・一覧・Markdown の見本）
    =========================== */
-.linkbtn { background: none; border: none; padding: var(--sp-2) 0; font: inherit; color: var(--accent); text-decoration: underline; text-align: left; }
-#drop.dragging { border-color: var(--accent); background: var(--accent-soft); }   /* 置く先は枠そのもの。中に箱を重ねない */
-.dropzone .hint { font-size: var(--fs-s); color: var(--muted); }
+.linkbtn { background: none; border: none; padding: var(--sp-2) 0; min-height: var(--tap); font: inherit; color: var(--accent); text-decoration: underline; text-align: left; }
+/* 面: 商標の 1 文は題のすぐ下。選んだ後の 1 行は 2 行になる事があるので、狭い幅では 2 行ぶん取る（絞り込みを打つ間に下が動かない） */
+.v3-out > .tm { flex: 1 1 100%; font-size: 15px; line-height: 1.5; }
+.v3-say2 p { text-wrap: balance; }
+@media screen and (max-width: 799.98px) { .v3-make:not(.is-empty) .v3-say2 { min-height: 97px; } }
+/* 選ぶ前: 落とす場所。押しても選べる */
+.drop { display: grid; place-items: center; min-height: 9rem; padding: var(--sp-4); border: 2px dashed var(--input-border); border-radius: var(--radius); color: var(--muted); font-weight: 400; cursor: pointer; }
+.drop.dragging { border-color: var(--accent); background: var(--accent-soft); }
+@media (hover: none) { .drop { min-height: 0; padding: 0; border: 0; place-items: start; } }
+/* 選んだ後: 選んだファイル */
+.label-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-2) var(--sp-4); margin-top: var(--sp-4); }
+.v3-set .label-row h2 { font-size: 18px; }
+.files { list-style: none; margin: var(--sp-2) 0 var(--sp-4); max-height: 12rem; overflow-y: auto; }
+.files li { padding: var(--sp-2) 0; border-bottom: 1px solid var(--border); }
+@media screen and (min-width: 800px) {
+  .v3-make.is-empty :is(.v3-set, .v3-fold) { grid-column: 1 / -1; padding-right: var(--gut); }
+  html .v3-make { grid-template-rows: auto auto auto auto 1fr auto auto; }
+  html .v3-make .charts { grid-column: 1 / -1; grid-row: 6; }
+  html .v3-make .v3-rest { grid-column: 1 / -1; grid-row: 7; padding-right: var(--gut); }
+}
 .field label.check { display: flex; gap: var(--sp-2); align-items: center; font-weight: 400; min-height: var(--tap); }
 .field label.check input { width: 1.2rem; height: 1.2rem; accent-color: var(--accent); }
 .range { display: flex; flex-wrap: wrap; gap: var(--sp-2); align-items: center; }
 .notes { font-size: var(--fs-s); padding-left: 1.2rem; margin: var(--sp-2) 0 var(--sp-3); overflow-wrap: anywhere; }
 .notes li + li { margin-top: var(--sp-1); }
 .notes ul { padding-left: 1.2rem; margin-top: var(--sp-1); }
-.conv-list { list-style: none; margin: var(--sp-2) 0; border-top: 1px solid var(--border); }
+.conv-list { list-style: none; margin: var(--sp-2) 0; max-height: 60vh; overflow-y: auto; border-top: 1px solid var(--border); }
 .conv-list li { border-bottom: 1px solid var(--border); padding: var(--sp-1) 0; }
 .conv-list .conv { display: block; width: 100%; white-space: pre-wrap; overflow-wrap: anywhere; padding: var(--sp-2) 0 var(--sp-1); }
 .conv-list .conv-meta { display: block; font-size: var(--fs-s); color: var(--muted); padding-bottom: var(--sp-2); }
 /* 年 × 月の升目（Q-381）。地の濃さは 4 段（升の中に数があるので色だけにならない）。押した月は太い枠。390 幅で入らなければ表の中だけ横に動く */
-:root { --mg-ink3: var(--text); }
-@media (prefers-color-scheme: dark) { :root { --mg-ink3: var(--on-accent); } }
-.mgrid { overflow-x: auto; margin: var(--sp-3) 0; }
+.charts { background: var(--bg-2); padding: var(--sp-4) var(--gut) var(--sp-6); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-6) var(--sp-8); }
+.mgrid { overflow-x: auto; }
 .mgrid table { border-collapse: collapse; font-size: var(--fs-s); font-variant-numeric: tabular-nums; }
-.mgrid th { font-weight: 400; color: var(--muted); padding: 0 var(--sp-1); text-align: center; }
+.mgrid th { white-space: nowrap; font-weight: 400; color: var(--muted); padding: 0 var(--sp-1); text-align: center; }
 .mgrid tbody th { text-align: right; padding-right: var(--sp-2); }
 .mgrid td { padding: 1px; }
 .mgrid td button { display: block; width: 100%; min-width: var(--tap); min-height: var(--tap); padding: 0 2px; border: 1px solid var(--border); border-radius: 3px; background: var(--card); color: var(--text); font-weight: 700; cursor: pointer; }
 .mgrid tbody td:empty::before { content: ""; display: block; min-width: var(--tap); min-height: var(--tap); border: 1px solid var(--border); border-radius: 3px; opacity: 0.5; }
 .mgrid .lv1 { background: color-mix(in srgb, var(--accent) 15%, var(--card)); }
 .mgrid .lv2 { background: color-mix(in srgb, var(--accent) 35%, var(--card)); }
-.mgrid .lv3 { background: color-mix(in srgb, var(--accent) 62%, var(--card)); color: var(--mg-ink3); }
+.mgrid .lv3 { background: color-mix(in srgb, var(--accent) 62%, var(--card)); color: var(--on-accent); }
 .mgrid .lv4 { background: var(--accent); color: var(--on-accent); }
 .mgrid button[aria-pressed="true"] { border: 3px solid var(--text); box-shadow: inset 0 0 0 2px var(--card); text-decoration: underline; text-underline-offset: 3px; }
 @media (forced-colors: active) { .mgrid td button { border-color: CanvasText; } .mgrid button[aria-pressed="true"] { border-width: 4px; } }
 /* 曜日 × 時刻の表（Q-427）。升の作りは年 × 月の表と同じ。数は升の aria-label だけ。表の中を横に動かしても曜日の列は残す */
-.wgrid tbody th { position: sticky; left: 0; z-index: 1; background: var(--card); }
+.wgrid tbody th { position: sticky; left: 0; z-index: 1; background: var(--bg-2); }
 /* 2 つの表の名前（Q-431）。表のすぐ上の 1 行で、表の aria-labelledby が指す */
 .grid-name { margin: 0 0 var(--sp-1); font-size: var(--fs-s); font-weight: 700; }
-/* 幅 1,100 px 以上では曜日 × 時刻の表の箱だけを本文の幅の外へ広げ、表の中の横の動きを 0 に（升の大きさは変えない）。1,099 px 以下は表の中で横に動く（ROADMAP 7.240） */
-@media (min-width: 1100px) { .wgrid { width: max-content; max-width: calc(100vw - 2 * var(--sp-4)); position: relative; left: 50%; transform: translateX(-50%); padding: var(--sp-2); background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); } }
+/* 広い幅: 年 × 月と 1 日ごとを横に並べ、曜日 × 時刻は幅いっぱい（表の中の横の動きを 0 に。ROADMAP 7.240） */
+@media (min-width: 1200px) { .charts { grid-template-columns: max-content minmax(0, 1fr); } .wgrid { grid-column: 1 / -1; } }
 /* 1 日ごとの升目（Q-455）。升の大きさは main.js が箱の幅から決める（390 幅で 5 px 刻み）。濃さは年 × 月の表と同じ 4 段、0 件の日は地の色。
    升そのものは押す所の大きさにしない: フォーカスは升目に 1 つ、押す所は下の行の前の日・次の日（44 px） */
-.dgrid { margin: var(--sp-3) 0; }
+.dgrid { max-width: 680px; }
 .dgrid svg { display: block; touch-action: manipulation; cursor: pointer; }
 .dgrid svg:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .dgrid text { fill: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
-.dgrid .d0 { fill: var(--bg-2); }
+.dgrid .d0 { fill: var(--card); }
 .dgrid .d1 { fill: color-mix(in srgb, var(--accent) 15%, var(--card)); }
 .dgrid .d2 { fill: color-mix(in srgb, var(--accent) 35%, var(--card)); }
 .dgrid .d3 { fill: color-mix(in srgb, var(--accent) 62%, var(--card)); }
@@ -220,11 +180,11 @@ details.card.opt[open] > summary { border-bottom: 1px solid var(--border); margi
 .dgrid-day p { flex: 1; text-align: center; font-size: var(--fs-s); font-variant-numeric: tabular-nums; }
 .dgrid-day p.on { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 @media (forced-colors: active) { .dgrid .d0 { fill: Canvas; } .dgrid .d1, .dgrid .d2 { fill: GrayText; } .dgrid .d3, .dgrid .d4 { fill: CanvasText; } .dgrid .cur, .dgrid .pick { stroke: Highlight; } }
-.md-preview { white-space: pre-wrap; overflow-wrap: anywhere; font-size: var(--fs-s); line-height: 1.5; max-height: 24rem; overflow-y: auto; background: var(--bg-2); border-radius: var(--radius); padding: var(--sp-3); }
+.md-preview { font-family: Consolas, "BIZ UDGothic", Menlo, monospace; white-space: pre-wrap; overflow-wrap: anywhere; font-size: var(--fs-s); line-height: 1.5; max-height: 24rem; overflow-y: auto; background: var(--card); border-radius: var(--radius); padding: var(--sp-3); margin: var(--sp-2) 0 var(--sp-4); }
+.preview-path { font-weight: 700; overflow-wrap: anywhere; }
 
 /* この道具について（結果の後ろの折りたたみ。使い方ページの要約。AdSense 審査 2026-10-04） */
 details.about-tool h3 { margin: var(--sp-3) 0 var(--sp-1); }
 details.about-tool ul { padding-left: 1.2rem; margin: var(--sp-1) 0 var(--sp-2); }
-
-/* 選ぶファイルの説明は label（段 3 の 7） */
-label.hint { display: block; }
+/* 印刷: 面の 1 行を大きく、一覧は途中で切らない、図は地を塗らない */
+@media print { .v3-out .v3-made { font-size: 20pt; font-weight: 700; } .v3-make :is(.files, .conv-list) { max-height: none; } .v3-make .charts { padding: 0; background: none; } }
