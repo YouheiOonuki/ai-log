@@ -19,8 +19,8 @@
   };
   var TZ = 'UTC';
   try { TZ = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'; } catch (e) { /* 古いブラウザ */ }
-  // stats: 読み終わるまで null。files: 選んだファイルの名前。pv: 見本に出している会話。wh: 曜日 × 時刻の表で押したマス { dow, hour }。day: 1 日ごとのマスで絞り込んだ日、cursor: そのマスで選んでいる日（どちらも "YYYY-MM-DD"）、days: 読んだ記録全部の日ごとの数（段の年と濃さの境）
-  var state = { list: [], stats: null, files: [], shown: [], busy: false, pv: null, wh: null, day: null, cursor: null, days: null };
+  // stats: 読み終わるまで null。files: 選んだファイルの名前。focused: 読む前にフォーカスが画面の中に在ったか。pv: 見本に出している会話。wh: 曜日 × 時刻の表で押したマス { dow, hour }。day: 1 日ごとのマスで絞り込んだ日、cursor: そのマスで選んでいる日（どちらも "YYYY-MM-DD"）、days: 読んだ記録全部の日ごとの数（段の年と濃さの境）
+  var state = { list: [], stats: null, files: [], shown: [], busy: false, focused: false, pv: null, wh: null, day: null, cursor: null, days: null };
   var LIST_MAX = 100;   // 一覧に出す件数（多いときは絞り込みで探す）
 
   // --- 本体（Web Worker）。作れないとき（file:// で開いたときなど）は画面の中で同じものを動かす ---
@@ -30,7 +30,7 @@
     if (m.type === 'loaded') { loaded(m); return; }
     if (m.type === 'built') { built(m); return; }
     if (m.type === 'preview') { showPreview(m); return; }
-    if (m.type === 'failed') { state.busy = false; if (!state.stats) { text(el.result, BEFORE); layout(); } text(el.sub, T.failed(window.Text.errorText(T, m))); }
+    if (m.type === 'failed') { state.busy = false; if (!state.stats) text(el.result, BEFORE); text(el.sub, T.failed(window.Text.errorText(T, m))); layout(); focusGo(state.focused); }
   }
   function useLocal() {
     if (!local) local = window.createEngine(C, window.Zip, function (m) { setTimeout(function () { onMessage(m); }, 0); });
@@ -70,6 +70,12 @@
     bar.set(n ? t : '');
   }
 
+  /** 読み終わって、押したボタンが消えた・押せなくなった時は、フォーカスを主のボタンへ（was: 読む前に画面の中に在ったか） */
+  function focusGo(was) {
+    var a = document.activeElement;
+    if (was && (!a || a === document.body || !a.offsetParent)) el.go.focus({ preventScroll: true });
+  }
+
   function filter() { return { q: el.q.value.trim(), from: el.from.value || null, to: el.to.value || null, source: el.source.value }; }
   function outOpts() { return { lang: EN ? 'en' : 'ja', tz: TZ, style: el.style.value, folder: el.folder.value, bySource: el.bySource.checked }; }
   function syncSummary() {
@@ -83,6 +89,7 @@
   function run(files, sample) {
     if (state.busy || !files.length) return;
     state.busy = true;
+    state.focused = el.main.contains(document.activeElement);
     state.list = []; state.shown = []; state.stats = state.days = state.pv = null;
     state.files = sample ? [T.sample] : files.map(function (f) { return f.name; });
     text(el.result, T.reading); text(el.sub, '');
@@ -124,10 +131,12 @@
     if (ds.length) { el.from.min = el.to.min = ds[0]; el.from.max = el.to.max = ds[ds.length - 1]; }
     state.cursor = ds.length ? ds[ds.length - 1] : null;   // 1 日ごとのマスは、いちばん新しい会話の日を選んだ形で開く
     refresh();
+    focusGo(state.focused);
     window.yzUsed?.();
   }
 
   function refresh() {
+    if (!state.stats) { syncSummary(); return; }   // 選ぶ前・読み込み中: 面の字は替えない
     var f = filter(); f.wh = state.wh; f.day = state.day;
     state.shown = state.list.filter(function (s) { return C.matches(s, f, TZ); });
     syncSummary();
