@@ -363,7 +363,8 @@
       source: 'Source', created: 'Created', updated: 'Updated', model: 'Model', count: 'Messages', id: 'ID', sep: ', ', open: ' (', close: ')' },
   };
   var SOURCE_NAME = { chatgpt: 'ChatGPT', claude: 'Claude' };
-  function yamlStr(s) { return '"' + String(s).replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/[\r\n]+/g, ' ') + '"'; }
+  function oneLine(s) { return String(s).replace(/[\r\n]+/g, ' '); }
+  function yamlStr(s) { return '"' + oneLine(s).replace(/\\/g, '\\\\').replace(/"/g, '\\"') + '"'; }
 
   function speaker(conv, m, L) { return m.role === 'user' ? L.user : m.role === 'tool' ? L.tool : SOURCE_NAME[conv.source]; }
   function bodyOf(m, L) {
@@ -377,7 +378,7 @@
   /** 会話の本文（見出しから下）。level は会話の見出しの深さ（1 なら # 題名、発言は ##） */
   function bodyMarkdown(conv, o, level) {
     var L = LABELS[o.lang] || LABELS.ja, h = new Array(level + 1).join('#'), out = [];
-    out.push(h + ' ' + (conv.title || L.untitled), '');
+    out.push(h + ' ' + oneLine(conv.title || L.untitled), '');   // 見出しは 1 行（toCombinedMarkdown が 1 行目を題名として読む）
     conv.messages.forEach(function (m) {
       var who = speaker(conv, m, L) + (m.time ? L.open + localTime(m.time, o.tz) + L.close : '');
       var body = bodyOf(m, L);

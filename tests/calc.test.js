@@ -478,3 +478,10 @@ test('サンプル: 2 つのファイル、架空の会話（作り直す前の�
     assert.ok(!convs[0].messages.some((m) => /作り直す前|before regenerating/.test(m.text)));
   }
 });
+
+test('題名に改行がある会話: 見出しは 1 行。1 つにまとめても題名の字が落ちない', () => {
+  const c = { source: 'claude', id: 'x', title: '一行目\r\n二行目', created: new Date(0), updated: null, model: null, messages: [{ role: 'user', time: null, text: '本文', attachments: [], tools: [], model: null }] };
+  const o = { lang: 'ja', tz: 'Asia/Tokyo', style: 'heading' };
+  assert.match(C.toMarkdown(c, o), /\n# 一行目 二行目\n\n## ユーザー\n/);
+  assert.match(C.toCombinedMarkdown([c], o), /\n# 一行目 二行目\n\n- サービス: Claude\n[\s\S]*\n## ユーザー\n\n本文\n$/);
+});
