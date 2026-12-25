@@ -9,6 +9,7 @@ yorozu-craft のツールの1つです（共通ルールは [youheioonuki.github
 
 ## 機能
 
+- 画面の並び（yorozu-plans DESIGN.md 4.2「ファイルを受けて作る」）: 面（選ぶ前は出来上がる物、選んだ後は会話の件数。ボタンは「ファイルを選ぶ」→「保存する」の 1 つ）→ 選んだファイルと「1 つの Markdown にまとめる」→ 見本（いちばん新しい会話の Markdown。一覧の題名を押すと替わる）→ 絞り込み・書き方 → 件数の表 3 つ
 - 入力: ChatGPT・Claude の書き出しの `.zip`（複数可・両方まとめて可）か、中の `conversations.json`。ドロップも可。「サンプル（架空の会話）で試す」
 - zip は末尾の目次だけ読み、`conversations.json`（と分かれた `conversations-000.json` など）だけを展開しながら読む。画像・`user.json` などは読まない
 - 大きな書き出し: JSON 全体を 1 本の文字列にせず、配列の要素（会話）ごとに切り出して読む（`calc.js` の `ArraySplitter`）。読み込みは Web Worker（`worker.js`）の中。Worker が作れないとき（`file://` で開いたときなど）は画面の中で同じ `engine.js` を動かす
@@ -72,8 +73,8 @@ OpenAI・Anthropic は書き出しの中身の仕様を公開していない（�
 | `text.js` | 画面の文（日本語・英語） |
 | `constants.js` | 手順と形式の出典・確認日 |
 | `main.js` | 画面の制御 |
-| `screen.js` | 画面の部品（`details` の `summary` の状態表示） |
-| `style.css` | 見た目（和紙風の配色、ダークモード対応） |
+| `screen.js` | 画面の部品（上端の固定バー、`details` の `summary` の状態表示） |
+| `style.css` / `skin-v3.css` / `screen-v3.js` | このツールの部品 / 見た目 v3 の皮と頭の探す窓（正本は youheioonuki.github.io の `tools/common/v3/`。手で直さない） |
 | `sw.js` / `manifest.webmanifest` | オフライン対応 |
 | `404.html` | ツール配下の存在しない URL で出るページ（サイト共通のもの） |
 | `favicon.svg` / `apple-touch-icon.png` / `og-image.png` | アイコン / ホーム画面用アイコン / SNS 共有用画像（1200×630） |

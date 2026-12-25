@@ -22,7 +22,7 @@
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#eef0f2" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#15191d" media="(prefers-color-scheme: dark)">
 
   <script type="application/ld+json">
@@ -46,51 +46,114 @@
   <link rel="apple-touch-icon" href="../apple-touch-icon.png">
   <link rel="manifest" href="../manifest.webmanifest">
   <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../skin-v3.css">
 </head>
 <body>
 
-  <header>
-    <p class="lang-switch no-print"><a href="../" hreflang="ja" lang="ja">日本語</a></p>
-    <div class="app-header">
-      <h1>AI Chat Log to Markdown</h1>
-      <p class="subtitle">One Markdown file per chat. Your files never leave this browser.</p>
-      <!-- 商標（REVIEW C7 R9） -->
-      <p class="tm">Unofficial. Not affiliated with OpenAI or Anthropic.</p>
-    </div>
+  <header class="v3-head">
+    <a class="v3-logo" href="../../en/">yorozu-craft</a>
+    <a class="v3-lang" href="../" lang="ja" hreflang="ja">日本語</a>
   </header>
 
-  <!-- 日本語版（../index.html）と同じ骨組み・同じ id。文は text.js の en。ファイルも設定も保存しない -->
-  <main class="app-main">
+  <!-- 面が画面の外にある間、上端に出す 1 行。押すと保存する（SCREEN.md 1.1「v3 の頁」）。選ぶ前は出さない -->
+  <div class="fixed-bar v3-pin" id="fixbar" role="status" hidden>
+    <button type="button"><span id="fixbar-text"></span><b id="fixbar-do">Download</b></button>
+  </div>
 
-    <fieldset class="card req" id="drop">
-      <legend>Your export</legend>
-      <div class="dropzone" id="dropzone">
-        <div class="btn-row">
-          <button type="button" class="btn" id="pick">Choose zip or json</button>
-        </div>
-        <label class="hint" for="file">The ChatGPT or Claude export .zip (or the conversations.json inside). You can choose both.</label>
-        <p class="small"><button type="button" class="linkbtn" id="try-sample">Try it with sample chats (fictional)</button></p>
+  <!-- 「ファイルを受けて作る」形（yorozu-plans DESIGN.md 4.2）: 面（出来上がる物の 1 行・主のボタン 1 つ）→ 選んだファイル → 見本 → 折りたたみの設定 → 件数の表。
+       日本語版（../index.html）と同じ骨組み・同じ id。文は text.js の en。ファイルも設定も保存しない -->
+  <main class="v3-make is-empty" id="main">
+
+    <h1>AI Chat Log to Markdown</h1>
+
+    <!-- 面: 選ぶ前は出来上がる物、選んだ後は件数。ボタンは「Choose zip or json」が「Download」に替わる -->
+    <section class="card v3-out" id="result-card" tabindex="-1" aria-label="Result">
+      <!-- 商標（REVIEW C7 R9）: 名前の近くに 1 文 -->
+      <p class="tm">Unofficial. Not affiliated with OpenAI or Anthropic.</p>
+      <div class="v3-say2" aria-live="polite">
+        <p class="v3-made" id="result" data-len="m">One Markdown file per chat</p>
+        <p class="v3-by" id="result-sub">Your files never leave this browser</p>
       </div>
+      <button type="button" class="btn-primary no-print" id="go">Choose zip or json</button>
       <input type="file" id="file" accept=".zip,.json,application/zip,application/json" multiple hidden>
-    </fieldset>
+    </section>
 
-    <section class="card result-card" id="result-card" tabindex="-1" aria-labelledby="h-result">
-      <h2 id="h-result">Result</h2>
-      <div id="result-main" aria-live="polite">
-        <p class="result-num" id="result">—</p>
-        <p class="result-sub" id="result-sub"></p>
+    <div class="v3-set">
+      <!-- 選ぶ前: 落とす場所（ドロップはページのどこでも受ける） -->
+      <div id="before">
+        <label class="drop" id="drop" for="file">The ChatGPT or Claude export .zip (or the conversations.json inside). You can choose both.</label>
+        <p><button type="button" class="linkbtn" id="try-sample">Try it with sample chats (fictional)</button></p>
       </div>
-      <div class="btn-row no-print" id="dl-row" hidden>
-        <button type="button" class="btn btn-primary" id="dl-zip">Download Markdown (zip)</button>
-        <button type="button" class="btn" id="dl-one">One combined Markdown file</button>
+      <!-- 選んだ後: もう 1 つの保存の形と、選んだファイル -->
+      <div id="chosen" hidden>
+        <button type="button" class="btn no-print" id="dl-one">One combined Markdown file</button>
+        <div class="label-row"><h2 id="files-h">Your export</h2><button type="button" class="btn no-print" id="pick">Choose zip or json</button></div>
+        <ul class="files" id="files" aria-labelledby="files-h"></ul>
       </div>
+    </div>
+
+    <!-- 出来上がりの見本（選んだ後だけ）: 会話 1 つの Markdown と、一覧 -->
+    <section class="card v3-sample" id="sample" aria-label="Preview" hidden>
+      <p class="preview-path" id="preview-path"></p>
+      <pre class="md-preview" id="preview" tabindex="0" hidden></pre>
+      <details class="v3-opt" id="detail">
+        <summary>List and notes (tap a title to preview)</summary>
+        <ul class="notes" id="notes"></ul>
+        <ul class="conv-list" id="list"></ul>
+      </details>
+    </section>
+
+    <!-- 絞り込み・書き方（summary の右に今の状態） -->
+    <div class="v3-fold">
+      <div class="v3-opts">
+        <details class="v3-opt" id="opt-filter">
+          <summary>Filter <span class="opt-state">All</span></summary>
+          <div class="field">
+            <label for="q">Words in the title</label>
+            <input type="search" id="q" placeholder="e.g. travel">
+          </div>
+          <div class="field">
+            <label for="from">Date created (leave empty for all)</label>
+            <div class="range"><input type="date" id="from" aria-label="From"> to <input type="date" id="to" aria-label="To"></div>
+          </div>
+          <div class="field">
+            <label for="source">Source</label>
+            <select id="source">
+              <option value="all" selected>All</option>
+              <option value="chatgpt">ChatGPT</option>
+              <option value="claude">Claude</option>
+            </select>
+          </div>
+        </details>
+        <details class="v3-opt" id="opt-out">
+          <summary>Format <span class="opt-state">Headings, no folders</span></summary>
+          <div class="field">
+            <label for="style">Messages as</label>
+            <select id="style">
+              <option value="heading" selected>Headings (## User)</option>
+              <option value="callout">Callouts (Obsidian &gt; [!note])</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="folder">Folders</label>
+            <select id="folder">
+              <option value="none" selected>None</option>
+              <option value="year">By year (2025/)</option>
+              <option value="month">By year and month (2025/2025-01/)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="check"><input type="checkbox" id="by-source"> Separate folders for ChatGPT and Claude</label>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <!-- 件数の表 3 つ（押すと絞り込む） -->
+    <div class="charts" id="charts" hidden>
       <div class="mgrid" id="mgrid" hidden>
         <p class="grid-name" id="mgrid-name">Year × month</p>
         <table id="mgrid-table" aria-labelledby="mgrid-name"></table>
-      </div>
-      <div class="mgrid wgrid" id="wgrid" hidden>
-        <p class="grid-name" id="wgrid-name">Weekday × hour</p>
-        <table id="wgrid-table" aria-labelledby="wgrid-name"></table>
       </div>
       <div class="dgrid" id="dgrid" hidden>
         <p class="grid-name" id="dgrid-name">Day by day</p>
@@ -101,66 +164,24 @@
           <button type="button" class="btn" id="dgrid-next" aria-label="Next day">›</button>
         </div>
       </div>
-      <details class="rels" id="detail" hidden>
-        <summary>List and notes (tap a title to preview)</summary>
-        <ul class="notes" id="notes"></ul>
-        <ul class="conv-list" id="list"></ul>
-        <p class="small" id="preview-path"></p>
-        <pre class="md-preview" id="preview" tabindex="0" hidden></pre>
-      </details>
-    </section>
-
-    <div class="opts">
-      <details class="card opt" id="opt-filter">
-        <summary>Filter: <span class="opt-state">All</span></summary>
-        <div class="field">
-          <label for="q">Words in the title</label>
-          <input type="search" id="q" placeholder="e.g. travel">
-        </div>
-        <div class="field">
-          <label for="from">Date created (leave empty for all)</label>
-          <div class="range"><input type="date" id="from" aria-label="From"> to <input type="date" id="to" aria-label="To"></div>
-        </div>
-        <div class="field">
-          <label for="source">Source</label>
-          <select id="source">
-            <option value="all" selected>All</option>
-            <option value="chatgpt">ChatGPT</option>
-            <option value="claude">Claude</option>
-          </select>
-        </div>
-      </details>
-      <details class="card opt" id="opt-out">
-        <summary>Format: <span class="opt-state">Headings, no folders</span></summary>
-        <div class="field">
-          <label for="style">Messages as</label>
-          <select id="style">
-            <option value="heading" selected>Headings (## User)</option>
-            <option value="callout">Callouts (Obsidian &gt; [!note])</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="folder">Folders</label>
-          <select id="folder">
-            <option value="none" selected>None</option>
-            <option value="year">By year (2025/)</option>
-            <option value="month">By year and month (2025/2025-01/)</option>
-          </select>
-        </div>
-        <div class="field">
-          <label class="check"><input type="checkbox" id="by-source"> Separate folders for ChatGPT and Claude</label>
-        </div>
-      </details>
+      <div class="mgrid wgrid" id="wgrid" hidden>
+        <p class="grid-name" id="wgrid-name">Weekday × hour</p>
+        <table id="wgrid-table" aria-labelledby="wgrid-name"></table>
+      </div>
     </div>
 
-    <!-- data-keep: 入れたファイルの扱い（保存しない・端末の外に出ない）。A2 の「入力は端末の外に出ない」と同じ役目 -->
-    <p class="small" data-keep>Nothing is saved. Your files are read on this device only and are gone when you close the page.</p>
-    <p class="small"><a href="./guide.html">How to export, what is included, FAQ</a></p>
+    <div class="v3-rest">
+      <!-- data-keep: 入れたファイルの扱い（保存しない・端末の外に出ない）。A2 の「入力は端末の外に出ない」と同じ役目 -->
+      <p class="small" data-keep>Nothing is saved. Your files are read on this device only and are gone when you close the page.</p>
+      <div class="v3-end">
+        <p><a href="./guide.html">How to export, what is included, FAQ</a></p>
+      </div>
+      <p class="small translation-note">This is an English translation of the <a href="../" hreflang="ja">Japanese page</a>. If the two differ, the Japanese version prevails.</p>
+    </div>
 
-    <p class="small translation-note">This is an English translation of the <a href="../" hreflang="ja">Japanese page</a>. If the two differ, the Japanese version prevails.</p>
   </main>
 
-  <footer class="app-footer">
+  <footer class="v3-foot">
     <nav class="footer-nav" aria-label="Footer">
       <ul>
         <li><a href="../../en/">yorozu-craft (English)</a></li>
